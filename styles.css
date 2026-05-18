@@ -111,19 +111,67 @@ main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
 .chart-wrap { position: relative; height: 320px; }
 
 .funnel-wrap { padding: 8px 0; }
-.funnel { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.funnel { display: flex; flex-direction: column; gap: 10px; }
 .funnel-row {
-  display: flex; align-items: center; justify-content: space-between;
-  width: 100%; max-width: 720px;
-  padding: 14px 22px;
-  border-radius: 8px;
-  font-weight: 500;
-  color: white;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  display: grid;
+  grid-template-columns: 180px 1fr 120px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
 }
-.funnel-row .stage { font-size: 14px; opacity: 0.95; }
-.funnel-row .value { font-size: 18px; font-weight: 700; }
-.funnel-row .meta { font-size: 12px; opacity: 0.85; margin-left: 12px; }
+.funnel-row .stage {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.funnel-row .bar-track {
+  position: relative;
+  height: 44px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.funnel-row .bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  min-width: 60px;
+  transition: width 0.4s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  white-space: nowrap;
+}
+.funnel-row .conv {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.funnel-row .conv .rate {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.funnel-row .conv .rate.drop { color: var(--warning); }
+.funnel-row .conv .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+@media (max-width: 720px) {
+  .funnel-row {
+    grid-template-columns: 120px 1fr 80px;
+    gap: 10px;
+  }
+  .funnel-row .stage { font-size: 12px; }
+  .funnel-row .bar-fill { font-size: 14px; padding: 0 10px; }
+}
 
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }

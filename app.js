@@ -224,16 +224,25 @@ function renderFunnel(rows) {
   const max = Math.max(...stageValues, 1);
   STAGE_COLUMNS.forEach((stage, i) => {
     const value = stageValues[i];
-    const widthPct = Math.max((value / max) * 100, 8);
+    const widthPct = Math.max((value / max) * 100, 4);
+    const prev = i > 0 ? stageValues[i - 1] : null;
+    const convPct = prev && prev > 0 ? (value / prev) * 100 : null;
+    const isDrop = convPct !== null && convPct < 50;
+
     const row = document.createElement("div");
     row.className = "funnel-row";
-    row.style.width = `${widthPct}%`;
-    row.style.background = `linear-gradient(90deg, ${FUNNEL_COLORS[i]} 0%, ${FUNNEL_COLORS[i]}cc 100%)`;
-    const prev = i > 0 ? stageValues[i - 1] : null;
-    const convRate = prev && prev > 0 ? `${((value / prev) * 100).toFixed(1)}% vs prev` : "";
+    const color = FUNNEL_COLORS[i];
+    const convHTML = i === 0
+      ? `<span class="label">Top of funnel</span>`
+      : `<span class="rate ${isDrop ? "drop" : ""}">${convPct.toFixed(1)}%</span><span class="label">vs prev</span>`;
     row.innerHTML = `
-      <span class="stage">${stage}</span>
-      <span><span class="value">${fmt(value)}</span><span class="meta">${convRate}</span></span>
+      <div class="stage" title="${stage}">${stage}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${widthPct}%; background: linear-gradient(90deg, ${color} 0%, ${color}cc 100%);">
+          ${fmt(value)}
+        </div>
+      </div>
+      <div class="conv">${convHTML}</div>
     `;
     container.appendChild(row);
   });

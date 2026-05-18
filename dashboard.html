@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Marketing Funnel Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root {
   --bg: #0f172a;
@@ -119,19 +118,67 @@ main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
 .chart-wrap { position: relative; height: 320px; }
 
 .funnel-wrap { padding: 8px 0; }
-.funnel { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.funnel { display: flex; flex-direction: column; gap: 10px; }
 .funnel-row {
-  display: flex; align-items: center; justify-content: space-between;
-  width: 100%; max-width: 720px;
-  padding: 14px 22px;
-  border-radius: 8px;
-  font-weight: 500;
-  color: white;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  display: grid;
+  grid-template-columns: 180px 1fr 120px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
 }
-.funnel-row .stage { font-size: 14px; opacity: 0.95; }
-.funnel-row .value { font-size: 18px; font-weight: 700; }
-.funnel-row .meta { font-size: 12px; opacity: 0.85; margin-left: 12px; }
+.funnel-row .stage {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.funnel-row .bar-track {
+  position: relative;
+  height: 44px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.funnel-row .bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  min-width: 60px;
+  transition: width 0.4s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  white-space: nowrap;
+}
+.funnel-row .conv {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.funnel-row .conv .rate {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.funnel-row .conv .rate.drop { color: var(--warning); }
+.funnel-row .conv .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+@media (max-width: 720px) {
+  .funnel-row {
+    grid-template-columns: 120px 1fr 80px;
+    gap: 10px;
+  }
+  .funnel-row .stage { font-size: 12px; }
+  .funnel-row .bar-fill { font-size: 14px; padding: 0 10px; }
+}
 
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -149,6 +196,7 @@ tbody tr:hover { background: var(--panel-2); }
 }
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -174,6 +222,7 @@ tbody tr:hover { background: var(--panel-2); }
     </section>
 
     <section id="dashboard" class="dashboard hidden">
+      <!-- KPI cards -->
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Total Views</div><div class="kpi-value" id="kpi-views">0</div></div>
         <div class="kpi-card"><div class="kpi-label">Click Sign Up</div><div class="kpi-value" id="kpi-clicks">0</div></div>
@@ -182,6 +231,7 @@ tbody tr:hover { background: var(--panel-2); }
         <div class="kpi-card"><div class="kpi-label">Avg Sign-up Completion</div><div class="kpi-value" id="kpi-rate">0%</div></div>
       </div>
 
+      <!-- Funnel -->
       <div class="panel">
         <div class="panel-head">
           <h3>Conversion Funnel</h3>
@@ -190,9 +240,12 @@ tbody tr:hover { background: var(--panel-2); }
             <select id="funnel-period"></select>
           </div>
         </div>
-        <div class="funnel-wrap"><div id="funnel" class="funnel"></div></div>
+        <div class="funnel-wrap">
+          <div id="funnel" class="funnel"></div>
+        </div>
       </div>
 
+      <!-- Weekly comparison -->
       <div class="panel">
         <div class="panel-head">
           <h3>Weekly Comparison</h3>
@@ -212,6 +265,7 @@ tbody tr:hover { background: var(--panel-2); }
         <div class="chart-wrap"><canvas id="weekly-chart"></canvas></div>
       </div>
 
+      <!-- Monthly comparison -->
       <div class="panel">
         <div class="panel-head">
           <h3>Monthly Comparison</h3>
@@ -231,6 +285,7 @@ tbody tr:hover { background: var(--panel-2); }
         <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
       </div>
 
+      <!-- Raw data table -->
       <div class="panel">
         <div class="panel-head"><h3>Raw Data</h3></div>
         <div class="table-wrap"><table id="data-table"></table></div>
@@ -238,7 +293,7 @@ tbody tr:hover { background: var(--panel-2); }
     </section>
   </main>
 
-<script>
+  <script>
 // Marketing Funnel Dashboard
 
 const STAGE_COLUMNS = [
@@ -465,16 +520,25 @@ function renderFunnel(rows) {
   const max = Math.max(...stageValues, 1);
   STAGE_COLUMNS.forEach((stage, i) => {
     const value = stageValues[i];
-    const widthPct = Math.max((value / max) * 100, 8);
+    const widthPct = Math.max((value / max) * 100, 4);
+    const prev = i > 0 ? stageValues[i - 1] : null;
+    const convPct = prev && prev > 0 ? (value / prev) * 100 : null;
+    const isDrop = convPct !== null && convPct < 50;
+
     const row = document.createElement("div");
     row.className = "funnel-row";
-    row.style.width = `${widthPct}%`;
-    row.style.background = `linear-gradient(90deg, ${FUNNEL_COLORS[i]} 0%, ${FUNNEL_COLORS[i]}cc 100%)`;
-    const prev = i > 0 ? stageValues[i - 1] : null;
-    const convRate = prev && prev > 0 ? `${((value / prev) * 100).toFixed(1)}% vs prev` : "";
+    const color = FUNNEL_COLORS[i];
+    const convHTML = i === 0
+      ? `<span class="label">Top of funnel</span>`
+      : `<span class="rate ${isDrop ? "drop" : ""}">${convPct.toFixed(1)}%</span><span class="label">vs prev</span>`;
     row.innerHTML = `
-      <span class="stage">${stage}</span>
-      <span><span class="value">${fmt(value)}</span><span class="meta">${convRate}</span></span>
+      <div class="stage" title="${stage}">${stage}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${widthPct}%; background: linear-gradient(90deg, ${color} 0%, ${color}cc 100%);">
+          ${fmt(value)}
+        </div>
+      </div>
+      <div class="conv">${convHTML}</div>
     `;
     container.appendChild(row);
   });
