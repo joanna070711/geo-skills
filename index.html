@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marketing Funnel Dashboard</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Marketing Funnel Dashboard</h1>
+      <p class="sub">Upload your weekly CSV to visualize the funnel, weekly trends, and monthly comparisons.</p>
+    </div>
+    <div class="actions">
+      <label for="csv-input" class="btn btn-primary">Upload CSV</label>
+      <input id="csv-input" type="file" accept=".csv" hidden />
+      <button id="load-sample" class="btn btn-secondary">Load sample</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="empty-state" class="empty">
+      <div class="empty-card">
+        <h2>No data yet</h2>
+        <p>Upload a CSV with columns: <code>Date, Views, Click Sign Up, shopify_app_ad_click, Shopify Register, Sign-up completion rate, Enter dashboard</code>.</p>
+        <p>The <strong>Date</strong> column can be a range like <code>4/6 - 4/12</code> or a single date.</p>
+        <button id="load-sample-2" class="btn btn-primary">Load sample data</button>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <!-- KPI cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Views</div><div class="kpi-value" id="kpi-views">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Click Sign Up</div><div class="kpi-value" id="kpi-clicks">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Shopify Register</div><div class="kpi-value" id="kpi-register">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Enter Dashboard</div><div class="kpi-value" id="kpi-dashboard">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Avg Sign-up Completion</div><div class="kpi-value" id="kpi-rate">0%</div></div>
+      </div>
+
+      <!-- Funnel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Conversion Funnel</h3>
+          <div class="controls">
+            <label for="funnel-period">Period:</label>
+            <select id="funnel-period"></select>
+          </div>
+        </div>
+        <div class="funnel-wrap">
+          <div id="funnel" class="funnel"></div>
+        </div>
+      </div>
+
+      <!-- Weekly comparison -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Weekly Comparison</h3>
+          <div class="controls">
+            <label for="weekly-metric">Metric:</label>
+            <select id="weekly-metric">
+              <option value="all">All stages</option>
+              <option value="Views">Views</option>
+              <option value="Click Sign Up">Click Sign Up</option>
+              <option value="shopify_app_ad_click">shopify_app_ad_click</option>
+              <option value="Shopify Register">Shopify Register</option>
+              <option value="Enter dashboard">Enter dashboard</option>
+              <option value="Sign-up completion rate">Sign-up completion rate</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="weekly-chart"></canvas></div>
+      </div>
+
+      <!-- Monthly comparison -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Monthly Comparison</h3>
+          <div class="controls">
+            <label for="monthly-metric">Metric:</label>
+            <select id="monthly-metric">
+              <option value="all">All stages</option>
+              <option value="Views">Views</option>
+              <option value="Click Sign Up">Click Sign Up</option>
+              <option value="shopify_app_ad_click">shopify_app_ad_click</option>
+              <option value="Shopify Register">Shopify Register</option>
+              <option value="Enter dashboard">Enter dashboard</option>
+              <option value="Sign-up completion rate">Sign-up completion rate</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="monthly-chart"></canvas></div>
+      </div>
+
+      <!-- Raw data table -->
+      <div class="panel">
+        <div class="panel-head"><h3>Raw Data</h3></div>
+        <div class="table-wrap"><table id="data-table"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
